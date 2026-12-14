@@ -110,6 +110,17 @@ class Project(db.Model):
 
 @app.route("/api/auth/login")
 def login():
+    # Local-only shortcut: with DEV_LOGIN=1 and no Ion credentials, sign in as a fake admin.
+    if os.environ.get("DEV_LOGIN") == "1" and not CLIENT_ID:
+        user = User.query.filter_by(ion_username="devuser").first()
+        if not user:
+            user = User(ion_username="devuser", full_name="Dev User", email="devuser@example.com", is_student=False)
+            db.session.add(user)
+            db.session.commit()
+        session['user_id'] = user.id
+        session['user'] = {'ion_username': user.ion_username, 'email': user.email, 'full_name': user.full_name,
+                           'picture': "", 'is_student': False, 'is_admin': True}
+        return redirect("http://localhost:3000/")
     ion = OAuth2Session(CLIENT_ID, redirect_uri=REDIRECT_URI, scope=["read"])
     authorization_url, state = ion.authorization_url(AUTHORIZATION_BASE_URL)
     session['oauth_state'] = state

@@ -1,3 +1,15 @@
+const LABS = [
+  { title: 'Astronomy and Astrophysics', img: '/labs/astro.jpg', desc: 'Observing, modeling and designing missions to study the universe.' },
+  { title: 'Biotechnology and Life Sciences', img: '/labs/biotech.jpg', desc: 'Molecular and cell biology research at the bench.' },
+  { title: 'Chemical Analysis and Nanochemistry', img: '', desc: 'Instrumental analysis and materials at the nanoscale.' },
+  { title: 'Computer Systems', img: '/labs/csl.jpg', desc: 'AI, systems and software research, home to the student sysadmins.' },
+  { title: 'Engineering', img: '/labs/eng.jpg', desc: 'Designing, prototyping and building hardware.' },
+  { title: 'Mobile and Web Application Development', img: '/labs/mbw.jpg', desc: 'Building apps and web platforms for real users.' },
+  { title: 'Neuroscience', img: '/labs/neuro.jpg', pos: 'center 80%', desc: 'Nervous systems, behavior and cognition.' },
+  { title: 'Oceanography and Geophysical Systems', img: '/labs/ocean.jpg', desc: 'Marine biology, water quality and earth systems.' },
+  { title: 'Quantum Physics and Optics', img: '/labs/quantum.jpg', desc: 'Lasers, fiber optics and quantum information experiments.' },
+];
+
 export default function Landing({ onNavigate }: { onNavigate: (page: 'landing' | 'submit' | 'admin') => void }) {
   return (
     <div className="w-full bg-white">
@@ -32,23 +44,27 @@ export default function Landing({ onNavigate }: { onNavigate: (page: 'landing' |
 
 
       <section className="py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-4 mb-8">Fields of Research</h2>
           
-          <ul className="space-y-4">
-            {[
-              { title: 'Computer Systems Lab', desc: 'Exploring deep learning, neural networks, and applications of modern AI.' },
-              { title: 'Neuroscience', desc: 'Investigating neuroplasticity, cognitive behaviors, and neurological structures.' },
-              { title: 'Quantum Physics/Optics', desc: 'Research into quantum entanglement, computing paradigms, and state simulations.' },
-              { title: 'Biotechnology', desc: 'Applying technological methods to biological systems for novel solutions.' },
-              { title: 'Engineering', desc: 'Designing and building innovative solutions across various engineering disciplines.' }
-            ].map((lab) => (
-              <li key={lab.title} className="flex flex-col sm:flex-row sm:items-baseline gap-2 pb-4 border-b border-slate-100 last:border-0 last:pb-0">
-                <span className="font-semibold text-slate-900 w-48 shrink-0">{lab.title}</span>
-                <span className="text-slate-600 text-sm">{lab.desc}</span>
-              </li>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {LABS.map((lab) => (
+              <figure key={lab.title} className="group overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <div className="aspect-[4/3] overflow-hidden bg-slate-100">
+                  {lab.img ? (
+                    <img src={lab.img} alt={lab.title} loading="lazy" style={{ objectPosition: (lab as { pos?: string }).pos }} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-sm text-slate-400">Photo coming soon</div>
+                  )}
+                </div>
+                <figcaption className="p-4">
+                  <h3 className="font-semibold text-slate-900">{lab.title}</h3>
+                  <p className="mt-1 text-sm text-slate-600">{lab.desc}</p>
+                  {lab.img && <p className="mt-2 text-xs text-slate-400">Photo: tjTODAY</p>}
+                </figcaption>
+              </figure>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
     </div>
