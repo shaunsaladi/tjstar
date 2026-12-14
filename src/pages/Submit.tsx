@@ -227,7 +227,7 @@ export default function Submit() {
         if (!directors.includes(next[index].labDirector) && next[index].labDirector !== 'External Mentor') {
           next[index].labDirector = directors.length > 0 ? directors[0] : '';
         }
-        if (value === 'External Mentorship' && !next[index].labDirector) {
+        if (value === 'Research Practicum' && !next[index].labDirector) {
           next[index].labDirector = 'External Mentor';
         }
       }
@@ -248,7 +248,7 @@ export default function Submit() {
     if (!directors.includes(labDirector) && labDirector !== 'External Mentor') {
       setLabDirector(directors.length > 0 ? directors[0] : '');
     }
-    if (newLab === 'External Mentorship') {
+    if (newLab === 'Research Practicum') {
       if (!labDirector) setLabDirector('External Mentor');
     }
   };
@@ -259,7 +259,7 @@ export default function Submit() {
     if (!directors.includes(crossLabDirector) && crossLabDirector !== 'External Mentor') {
       setCrossLabDirector(directors.length > 0 ? directors[0] : '');
     }
-    if (newCrossLab === 'External Mentorship') {
+    if (newCrossLab === 'Research Practicum') {
       if (!crossLabDirector) setCrossLabDirector('External Mentor');
     }
   };
@@ -581,7 +581,7 @@ export default function Submit() {
                   {/* Primary Lab & Lab Director */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1">Research Lab / Mentorship</label>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">Research Lab / Practicum</label>
                       <select 
                         value={lab}
                         onChange={(e) => handleLabChange(e.target.value)}
@@ -619,7 +619,7 @@ export default function Submit() {
                   </div>
 
                   {/* External Mentor Input if applicable */}
-                  {(labDirector === 'External Mentor' || lab === 'External Mentorship') && (
+                  {(labDirector === 'External Mentor' || lab === 'Research Practicum') && (
                     <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
                       <label className="block text-sm font-semibold text-slate-800">
                         External Mentor Name & Affiliation / Organization
@@ -783,7 +783,7 @@ export default function Submit() {
                                   </div>
                                 </div>
 
-                                {(member.labDirector === 'External Mentor' || member.lab === 'External Mentorship') && (
+                                {(member.labDirector === 'External Mentor' || member.lab === 'Research Practicum') && (
                                   <div>
                                     <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                                       Collaborating External Mentor Name & Affiliation

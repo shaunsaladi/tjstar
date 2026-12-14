@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import Landing from './pages/Landing';
 import Submit from './pages/Submit';
 import Admin from './pages/Admin';
+import LabProjects from './pages/LabProjects';
 import { Microscope, Menu, X, User as UserIcon, LogOut } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 
-type Page = 'landing' | 'submit' | 'admin';
+type Page = 'landing' | 'submit' | 'admin' | 'lab';
 
 interface UserProfile {
   ion_username: string;
@@ -19,6 +20,7 @@ interface UserProfile {
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>('landing');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openLab, setOpenLab] = useState<{ lab: string; title: string } | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -175,9 +177,10 @@ export default function App() {
         <AnimatePresence mode="wait">
           {currentPage === 'landing' && (
             <motion.div key="landing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 h-full w-full">
-              <Landing onNavigate={navigateTo} />
+              <Landing onNavigate={navigateTo} onOpenLab={(lab, title) => { setOpenLab({ lab, title }); navigateTo('lab'); window.scrollTo(0, 0); }} />
             </motion.div>
           )}
+          {currentPage === 'lab' && openLab && <LabProjects lab={openLab.lab} title={openLab.title} onBack={() => navigateTo('landing')} />}
           {currentPage === 'submit' && user && user.is_student && <Submit />}
           {currentPage === 'admin' && user && (!user.is_student || user.is_admin) && <Admin />}
         </AnimatePresence>

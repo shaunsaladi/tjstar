@@ -41,6 +41,16 @@ PROFILE_URL = "https://ion.tjhsst.edu/api/profile"
 
 os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
 
+SCHOOL_YEAR_START_MONTH = 7  # magic-ok: FCPS school year rolls over in July
+
+
+def senior_class_year():
+    """Graduation year of this school year's seniors, e.g. 2027 during 2026-27."""
+    from datetime import date
+    today = date.today()
+    return today.year + 1 if today.month >= SCHOOL_YEAR_START_MONTH else today.year
+
+
 # List of usernames granted administrator access regardless of student status
 ADMIN_USERS = {'2027ssaladi'}
 
@@ -74,6 +84,7 @@ class Project(db.Model):
     food = db.Column(db.String(120), nullable=False)
     abstract = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(50), default='Pending Review')
+    year = db.Column(db.Integer, default=senior_class_year)
     artifact_path = db.Column(db.String(255), nullable=True)
     review_note = db.Column(db.Text, nullable=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
@@ -319,117 +330,43 @@ def submit_project():
         return jsonify({"error": str(e)}), 400
 
 
-MOCK_STUDENTS = [
-    {"id": 101, "ion_username": "2025vphan", "full_name": "Victoria Phan", "grade": 12},
-    {"id": 102, "ion_username": "2025emadamalla", "full_name": "Esha Madamalla", "grade": 12},
-    {"id": 103, "ion_username": "2025mcarney", "full_name": "Madison Carney", "grade": 12},
-    {"id": 104, "ion_username": "2025narora", "full_name": "Navya Arora", "grade": 12},
-    {"id": 105, "ion_username": "2025gsprano", "full_name": "Grace Sprano", "grade": 12},
-    {"id": 106, "ion_username": "2025rhicks", "full_name": "Rhesa Hicks", "grade": 12},
-    {"id": 107, "ion_username": "2025jake", "full_name": "Jacqueline Ake", "grade": 12},
-    {"id": 108, "ion_username": "2025dprudius", "full_name": "Diana Prudius", "grade": 12},
-    {"id": 109, "ion_username": "2025npico", "full_name": "Natalia Pico", "grade": 12},
-    {"id": 110, "ion_username": "2025nchowdhury", "full_name": "Norris Chowdhury", "grade": 12},
-    {"id": 111, "ion_username": "2025vgunda", "full_name": "Varsha Gunda", "grade": 12},
-    {"id": 112, "ion_username": "2025tanimireddy", "full_name": "Tejeswini Animireddy", "grade": 12},
-    {"id": 113, "ion_username": "2025sadhikari", "full_name": "Samridi Adhikari", "grade": 12},
-    {"id": 114, "ion_username": "2025glicayan", "full_name": "Gabrielle Licayan", "grade": 12},
-    {"id": 115, "ion_username": "2025abheemidi", "full_name": "Anvitha Bheemidi", "grade": 12},
-    {"id": 116, "ion_username": "2025jansah", "full_name": "Joycelyn Ansah", "grade": 12},
-    {"id": 117, "ion_username": "2025ssenthil", "full_name": "Sahana Senthil", "grade": 12},
-    {"id": 118, "ion_username": "2025abajgain", "full_name": "Aashika Bajgain", "grade": 12},
-    {"id": 119, "ion_username": "2027agutheri", "full_name": "Addison Gutherie", "grade": 12},
-    {"id": 120, "ion_username": "2027ssaladi", "full_name": "Shaun Saladi", "grade": 12},
-    {"id": 121, "ion_username": "2028jdoe", "full_name": "John Doe (Freshman)", "grade": 9},
-    {"id": 122, "ion_username": "2027asmith", "full_name": "Alice Smith (Sophomore)", "grade": 10},
-    {"id": 123, "ion_username": "2026bjones", "full_name": "Bob Jones (Junior)", "grade": 11},
-]
 
 
 @app.route("/api/ion/students", methods=["GET"])
 def get_ion_students():
+    """Search Ion for current seniors. Ion usernames start with the class year (2027abc),
+    so the prefix check drops teachers and every other grade."""
     query = request.args.get("q", "").strip()
+    prefix = str(senior_class_year())
+    if 'oauth_token' not in session or not query:
+        return jsonify({"students": []})
+    ion = OAuth2Session(CLIENT_ID, token=session['oauth_token'])
+    try:
+        resp = ion.get(f"https://ion.tjhsst.edu/api/search/{urllib.parse.quote(query)}", timeout=4)
+        data = resp.json() if resp.status_code == 200 else []
+    except Exception as e:
+        return jsonify({"students": [], "error": str(e)}), 502
+    results = data if isinstance(data, list) else data.get("results", [])
     students = []
-    
-    # If active OAuth token is available in session, query Ion API /search/<query>
-    if 'oauth_token' in session:
-        try:
-            ion = OAuth2Session(CLIENT_ID, token=session['oauth_token'])
-            # Ion user search endpoint: /api/search/<query>
-            # If no query is provided, query for grade 12 students by default
-            search_term = query if query else "grade:12"
-            search_url = f"https://ion.tjhsst.edu/api/search/{urllib.parse.quote(search_term)}"
-            
-            resp = ion.get(search_url, timeout=4)
-            if resp.status_code == 200:
-                data = resp.json()
-                results = []
-                if isinstance(data, list):
-                    results = data
-                elif isinstance(data, dict):
-                    results = data.get("results", data.get("users", []))
-                    
-                for u in results:
-                    # Filter out teachers and non-seniors (only grade 12 students allowed)
-                    is_student = u.get("is_student", True)
-                    user_type = str(u.get("user_type", "")).lower()
-                    is_teacher = u.get("is_teacher", False)
-                    grade = u.get("grade")
-
-                    # Check grade strictly equals 12
-                    is_senior = False
-                    if grade is not None:
-                        try:
-                            is_senior = (int(grade) == 12)
-                        except (ValueError, TypeError):
-                            is_senior = False
-                    else:
-                        is_senior = True
-
-                    if is_student and not is_teacher and user_type != "teacher" and is_senior:
-                        full_name = (
-                            u.get("full_name") or 
-                            u.get("display_name") or 
-                            f"{u.get('first_name', '')} {u.get('last_name', '')}".strip()
-                        )
-                        username = u.get("ion_username") or u.get("username", "")
-                        if full_name and username:
-                            students.append({
-                                "id": u.get("id"),
-                                "ion_username": username,
-                                "full_name": full_name,
-                                "grade": 12
-                            })
-        except Exception as e:
-            print("Ion search request note:", e)
-
-    # If Ion API is unreachable or returned no results, use local/mock fallback
-    if not students:
-        # Strictly cap candidates to only seniors (grade=12)
-        candidates = [s for s in MOCK_STUDENTS if s.get("grade") == 12]
-        try:
-            local_users = User.query.filter_by(is_student=True).all()
-            for lu in local_users:
-                if not any(c['ion_username'] == lu.ion_username for c in candidates):
-                    candidates.append({
-                        "id": lu.id,
-                        "ion_username": lu.ion_username,
-                        "full_name": lu.full_name,
-                        "grade": 12
-                    })
-        except Exception:
-            pass
-
-        if query:
-            q_lower = query.lower()
-            students = [
-                s for s in candidates 
-                if q_lower in s["full_name"].lower() or q_lower in s["ion_username"].lower()
-            ]
-        else:
-            students = candidates[:15]
-            
+    for u in results:
+        username = u.get("ion_username") or u.get("username") or ""
+        name = u.get("full_name") or u.get("display_name") or f"{u.get('first_name', '')} {u.get('last_name', '')}".strip()
+        if username.startswith(prefix) and name:
+            students.append({"id": u.get("id"), "ion_username": username, "full_name": name, "grade": 12})
     return jsonify({"students": students})
+
+
+@app.route("/api/projects", methods=["GET"])
+def public_projects():
+    """Approved projects for this year's tjSTAR in one lab, including cross-listed ones. No login needed."""
+    lab = request.args.get("lab", "")
+    rows = Project.query.filter(
+        Project.year == senior_class_year(),
+        Project.status == "Approved",
+        db.or_(Project.lab == lab, Project.cross_lab == lab),
+    ).order_by(Project.title).all()
+    public = ("id", "title", "authors", "lab", "lab_director", "cross_lab", "format", "abstract")
+    return jsonify({"year": senior_class_year(), "projects": [{k: p.to_dict()[k] for k in public} for p in rows]})
 
 
 @app.route("/api/admin/projects", methods=["GET"])
@@ -482,11 +419,13 @@ with app.app_context():
                 ("cross_lab", "VARCHAR(120)"),
                 ("cross_lab_director", "VARCHAR(120)"),
                 ("cross_external_mentor_name", "VARCHAR(120)"),
-                ("collaborating_members", "TEXT")
+                ("collaborating_members", "TEXT"),
+                ("year", "INTEGER")
             ]
             for col_name, col_type in cols_to_add:
                 if col_name not in existing_cols:
                     conn.execute(text(f"ALTER TABLE project ADD COLUMN {col_name} {col_type}"))
+            conn.execute(text("UPDATE project SET year = :y WHERE year IS NULL"), {"y": senior_class_year()})
             conn.commit()
     except Exception as e:
         print("Migration note:", e)
