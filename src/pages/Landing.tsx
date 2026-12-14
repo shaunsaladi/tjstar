@@ -4,9 +4,6 @@ export default function Landing({ onNavigate }: { onNavigate: (page: 'landing' |
 
       <section className="py-20 border-b border-slate-200 bg-slate-50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-block px-4 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 text-sm font-medium mb-8">
-            May 14, 2026 • 8:00 AM - 3:00 PM
-          </div>
           
           <h5 className="text-4xl md:text-6xl font-display font-bold tracking-tight text-slate-900 mb-6">
             TJStar<br/>
@@ -14,7 +11,7 @@ export default function Landing({ onNavigate }: { onNavigate: (page: 'landing' |
           </h5>
           
           <p className="mt-6 text-xl text-slate-600 max-w-2xl mx-auto font-light leading-relaxed mb-10">
-            TJHSST's annual research symposium showcasing the innovative work of our senior research students across a wide range of fields. Join us for a day of discovery, inspiration, and some food!
+            TJHSST's annual research symposium showcasing the innovative work of our senior research students across a wide range of fields. Join us for a day of discovery and inspiration!
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

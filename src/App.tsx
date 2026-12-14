@@ -13,6 +13,7 @@ interface UserProfile {
   email: string;
   picture: string;
   is_student: boolean; // Dynamic boolean flag received from Flask session mapping
+  is_admin?: boolean;
 }
 
 export default function App() {
@@ -46,8 +47,8 @@ export default function App() {
       setCurrentPage('landing');
       return;
     }
-    // 2. Guard route: If signed in but user is a student, deny access to admin screen
-    if (user && page === 'admin' && user.is_student) {
+    // 2. Guard route: If signed in but user is a student without admin rights, deny access to admin screen
+    if (user && page === 'admin' && user.is_student && !user.is_admin) {
       setCurrentPage('landing');
       return;
     }
@@ -91,7 +92,7 @@ export default function App() {
                 <button onClick={() => navigateTo('submit')} className={`text-sm font-medium ${currentPage === 'submit' ? 'text-blue-700' : 'text-slate-600'}`}>Submit Project</button>
               )}
               
-              {user && !user.is_student && (
+              {user && (!user.is_student || user.is_admin) && (
                 <button onClick={() => navigateTo('admin')} className={`text-sm font-medium ${currentPage === 'admin' ? 'text-blue-700' : 'text-slate-600'}`}>Admin Review</button>
               )}
               
@@ -139,7 +140,7 @@ export default function App() {
                 <button onClick={() => navigateTo('submit')} className={`block w-full text-left pl-3 pr-4 py-2 border-l-4 text-base font-medium ${currentPage === 'submit' ? 'bg-blue-50 border-blue-700 text-blue-700' : 'border-transparent text-slate-600'}`}>Submit Project</button>
               )}
               
-              {user && !user.is_student && (
+              {user && (!user.is_student || user.is_admin) && (
                 <button onClick={() => navigateTo('admin')} className={`block w-full text-left pl-3 pr-4 py-2 border-l-4 text-base font-medium ${currentPage === 'admin' ? 'bg-blue-50 border-blue-700 text-blue-700' : 'border-transparent text-slate-600'}`}>Admin Review</button>
               )}
               
@@ -178,7 +179,7 @@ export default function App() {
             </motion.div>
           )}
           {currentPage === 'submit' && user && user.is_student && <Submit />}
-          {currentPage === 'admin' && user && !user.is_student && <Admin />}
+          {currentPage === 'admin' && user && (!user.is_student || user.is_admin) && <Admin />}
         </AnimatePresence>
       </main>
 

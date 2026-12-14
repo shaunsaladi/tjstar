@@ -7,6 +7,18 @@ interface ProjectData {
   title: string;
   authors: string;
   lab: string;
+  lab_director: string | null;
+  external_mentor_name: string | null;
+  is_cross_listed: boolean;
+  cross_lab: string | null;
+  cross_lab_director: string | null;
+  cross_external_mentor_name: string | null;
+  collaborating_members?: {
+    name: string;
+    lab: string;
+    labDirector: string;
+    externalMentorName: string;
+  }[];
   format: string;
   food: string;
   abstract: string;
@@ -145,8 +157,15 @@ export default function Admin() {
                 </div>
 
                 {/* Technical Configuration Specifics Grid Blocks */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl text-sm mb-6">
-                  <div><p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Research Lab</p><p className="font-semibold text-slate-800 mt-0.5">{project.lab}</p></div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl text-sm mb-4">
+                  <div>
+                    <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Research Lab</p>
+                    <p className="font-semibold text-slate-800 mt-0.5">{project.lab}</p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Director: <span className="font-medium text-slate-700">{project.lab_director || 'None Specified'}</span>
+                      {project.external_mentor_name ? ` (${project.external_mentor_name})` : ''}
+                    </p>
+                  </div>
                   <div><p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Session Format</p><p className="font-semibold text-slate-800 mt-0.5">{project.format}</p></div>
                   <div><p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Catering Target</p><p className="font-semibold text-slate-800 mt-0.5">{project.food}</p></div>
                   <div>
@@ -160,6 +179,47 @@ export default function Admin() {
                     )}
                   </div>
                 </div>
+
+                {/* Cross-listed Collaboration Badge */}
+                {project.is_cross_listed && (
+                  <div className="mb-6 p-3 bg-blue-50/80 border border-blue-200 rounded-xl text-xs space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="font-bold text-blue-900 uppercase tracking-wider">
+                        Cross-Listed Collaboration
+                      </span>
+                      <span className="inline-flex w-max items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-200 text-blue-900">
+                        Cross-Lab {project.collaborating_members && project.collaborating_members.length > 0 ? `(${project.collaborating_members.length} Members)` : ''}
+                      </span>
+                    </div>
+
+                    {project.collaborating_members && project.collaborating_members.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        {project.collaborating_members.map((m, idx) => (
+                          <div key={idx} className="bg-white/80 p-2.5 rounded-lg border border-blue-100 shadow-2xs">
+                            <p className="font-semibold text-blue-950">
+                              {m.name ? m.name : `Collaborating Member #${idx + 1}`}
+                            </p>
+                            <p className="text-blue-800 text-[11px] mt-0.5">
+                              Lab: <span className="font-medium">{m.lab || 'Unspecified'}</span>
+                            </p>
+                            <p className="text-blue-700 text-[11px]">
+                              Director: <span className="font-medium">{m.labDirector || 'Unspecified'}</span>
+                              {m.externalMentorName ? ` (${m.externalMentorName})` : ''}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div>
+                        <span className="font-semibold text-blue-800">{project.cross_lab || 'Collaborating Lab'}</span>
+                        <span className="text-blue-700 ml-1">
+                          (Director: {project.cross_lab_director || 'Unspecified'}
+                          {project.cross_external_mentor_name ? ` — ${project.cross_external_mentor_name}` : ''})
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Abstract Text block Section */}
                 <div className="mb-6">
